@@ -3,32 +3,27 @@
 **Autor:** Gui Rocha  
 **Disciplina:** POO - 2026.1  
 
-[cite_start]Este repositório contém a implementação do "Exercício Integrador: Central de Alertas"[cite: 1, 3], desenvolvido em C++17. [cite_start]O projeto soluciona a proposta "integra todos os conceitos vistos nas aulas: interface pura, classe abstrata, herança, override, final, padrão Template Method e polimorfismo dinâmico via vector<unique_ptr<Base>>."[cite: 10].
+Este repositório contém a solução do "Exercício Integrador: Central de Alertas". [cite_start]O projeto foi desenvolvido em C++17 com o objetivo de unificar os principais conceitos de Orientação a Objetos exigidos na especificação: interface pura, classes abstratas, herança, polimorfismo dinâmico e ponteiros inteligentes[cite: 10].
 
-Abaixo está o detalhamento de como a implementação atende a cada requisito do enunciado:
+Abaixo está o detalhamento de como a arquitetura do código soluciona as demandas do enunciado:
 
 ## 1. Interface Pura e Destrutor Virtual
-* [cite_start]**Enunciado:** "1. formatavel interface pura" [cite: 49][cite_start], com "Método virtual puro: string formatar() const" [cite: 50] [cite_start]e "Destrutor virtual = default."[cite: 51]. [cite_start]"Sem atributos, sem implementação além do destrutor."[cite: 53].
-* **Implementação:** A classe `formatavel` foi criada no arquivo `alerta.hpp` estritamente como uma interface (sem atributos), garantindo a base polimórfica segura através da declaração do `virtual ~formatavel() = default;`.
+[cite_start]O projeto inicia com a definição da classe `formatavel`[cite: 49]. [cite_start]Conforme a especificação para uma "interface pura", ela atua apenas como um contrato, não possuindo estado (atributos) ou implementações base[cite: 16, 17, 53]. [cite_start]Ela contém o método virtual puro `formatar()`, obrigando as classes derivadas a implementá-lo [cite: 19, 50][cite_start], além de um destrutor virtual garantindo o descarte seguro em cascata[cite: 51].
 
-## 2. Classe Abstrata e Encapsulamento
-* [cite_start]**Enunciado:** "2. alerta classe abstrata (herda formatavel)"[cite: 54]. [cite_start]Possui construtor que "lança std::invalid_argument se sev < 1 ou sev > 3"[cite: 55].
-* **Implementação:** O arquivo `alerta.cpp` valida os limites da severidade diretamente no construtor. [cite_start]A classe é abstrata por herdar `formatar()` sem implementá-lo e por declarar o método "virtual puro" [cite: 55] de `tipo()`. [cite_start]Seus atributos permanecem protegidos sob o modificador `private`[cite: 55].
+## 2. Classe Abstrata, Estado e Tratamento de Erros
+[cite_start]A classe base `alerta` herda de `formatavel` e funciona como uma "classe abstrata" por manter o método `tipo()` como virtual puro[cite: 54, 55]. [cite_start]Ao contrário da interface, esta classe possui "estado" através dos atributos privados `origem_` e `severidade_`[cite: 23, 25]. [cite_start]O construtor é responsável por validar as regras de negócio, lançando uma exceção (`std::invalid_argument`) caso a severidade informada não esteja entre 1 e 3[cite: 28, 55].
 
 ## 3. Padrão Template Method
-* [cite_start]**Enunciado:** O método "exibir() const" [cite: 55] [cite_start]é do tipo "void NÃO-VIRTUAL"[cite: 55]. [cite_start]O enunciado exige: "Template Method: imprime '[tipo()] origem_: formatar()'"[cite: 55].
-* **Implementação:** Na classe `alerta`, o método `exibir()` define o esqueleto do algoritmo de impressão. Ele não é virtual, impedindo sobrescritas, mas delega os detalhes internamente chamando dinamicamente `tipo()` e `formatar()`, implementados pelas subclasses derivadas.
+[cite_start]Para garantir a padronização das mensagens no console, a classe `alerta` implementa o método `exibir()` marcado expressamente como "NÃO-VIRTUAL"[cite: 30, 55]. [cite_start]Utilizando o padrão "Template Method", esse método dita a estrutura exata da saída esperada (`[tipo()] origem_: formatar()`), mas delega o preenchimento dessas informações aos métodos virtuais que serão resolvidos em tempo de execução pelas subclasses[cite: 26, 55].
 
-## 4. Herança, Override e palavra-chave Final
-* [cite_start]**Enunciado:** Para a classe "alerta_critico final" [cite: 67][cite_start], "tipo () override retorna 'CRITICO'." [cite: 71, 72] [cite_start]e "Classe marcada como final: não pode ser estendida."[cite: 74]. [cite_start]As classes "alerta_aviso" [cite: 75] [cite_start]e "alerta_info" [cite: 80] não são finais.
-* **Implementação:** A declaração `class alerta_critico final : public alerta` garante o bloqueio exigido de extensão. Todas as três subclasses utilizam `override` para sobrescrever `tipo()` e `formatar()`, além de repassarem os níveis de severidade adequados (3, 2 e 1, respectivamente) ao construtor da classe base[cite: 70, 78, 82].
+## 4. Herança, Sobrescrita e o modificador Final
+[cite_start]O sistema possui três especializações principais: `alerta_info`, `alerta_aviso` e `alerta_critico`[cite: 38, 39]. Todas utilizam `override` para sobrescrever `tipo()` e `formatar()`[cite: 127]. O detalhe técnico exigido é a restrição da classe `alerta_critico`, que é marcada explicitamente como `final`, bloqueando qualquer possibilidade de herança futura a partir dela[cite: 40, 74].
 
-## 5. Polimorfismo Dinâmico e Gerenciamento de Memória
-* [cite_start]**Enunciado:** "central gerencia o vetor de alertas" [cite: 89] [cite_start]através de "std::vector<std::unique_ptr<alerta>> alertas_"[cite: 91]. [cite_start]O método registrar "recebe por valor (move)"[cite: 93].
-* **Implementação:** A gestão de memória é feita de forma segura sem vazamentos (`new`/`delete`), utilizando pontes inteligentes (`std::unique_ptr`). Em `central.cpp`, o método `registrar` realiza a transferência de posse via `std::move()`, e `exibir_todos()` itera pelo vetor invocando os comportamentos polimórficos de cada alerta registrado.
+## 5. Polimorfismo Dinâmico e Ponteiros Inteligentes
+[cite_start]O gerenciamento dos alertas é centralizado na classe `central`, que armazena os objetos através de um `std::vector<std::unique_ptr<alerta>>`[cite: 91]. [cite_start]Essa abordagem atende à exigência de aplicar "polimorfismo dinâmico" sem o uso de `new/delete` manuais[cite: 10, 127, 129]. [cite_start]Ao utilizar `std::move` no método de registro, garantimos a transferência de posse segura (recebimento por valor) para dentro da central [cite: 93, 129][cite_start], que pode então iterar a coleção chamando `exibir()` para cada elemento polimórfico[cite: 127, 129].
 
 ## Compilação e Execução
-O projeto utiliza CMake e foi configurado para obedecer rigorosamente às flags estipuladas no Checklist do exercício.
+[cite_start]O projeto utiliza CMake e obedece às restrições de compilação sem warnings (-Wall -Wextra) e com a verificação de memória ativada (-fsanitize)[cite: 129].
 
 ```bash
 mkdir build
