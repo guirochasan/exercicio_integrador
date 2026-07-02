@@ -1,0 +1,3 @@
+/home/gui-rocha/programas em C/POO/trabalho/exercicio_integrador/central_alertas/build/CMakeFiles/central_alertas.dir
+/home/gui-rocha/programas em C/POO/trabalho/exercicio_integrador/central_alertas/build/CMakeFiles/edit_cache.dir
+/home/gui-rocha/programas em C/POO/trabalho/exercicio_integrador/central_alertas/build/CMakeFiles/rebuild_cache.dir
